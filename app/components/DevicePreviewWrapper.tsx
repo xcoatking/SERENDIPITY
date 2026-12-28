@@ -46,8 +46,11 @@ export default function DevicePreviewWrapper({
 
     if (embedded) {
       setIsInsideIframe(true);
+      document.documentElement.style.setProperty("--preview-bar-h", "0px");
       return;
     }
+
+    document.documentElement.style.setProperty("--preview-bar-h", "44px");
 
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
@@ -61,7 +64,10 @@ export default function DevicePreviewWrapper({
     setPreviewUrl(buildPreviewUrl());
 
     window.addEventListener("resize", updateDevice);
-    return () => window.removeEventListener("resize", updateDevice);
+    return () => {
+      window.removeEventListener("resize", updateDevice);
+      document.documentElement.style.setProperty("--preview-bar-h", "0px");
+    };
   }, []);
 
   useEffect(() => {
