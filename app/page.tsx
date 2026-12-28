@@ -134,6 +134,7 @@ export default function App() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isScrolledPastHero, setIsScrolledPastHero] = useState(false);
   const [emailFocus, setEmailFocus] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Customization Checkout States
   const [isCheckoutActive, setIsCheckoutActive] = useState(false);
@@ -185,7 +186,7 @@ export default function App() {
   }, [activeView]);
 
   useEffect(() => {
-    if (selectedProduct || isImageLightboxOpen || isCartOpen || isWishlistOpen) {
+    if (selectedProduct || isImageLightboxOpen || isCartOpen || isWishlistOpen || isMobileMenuOpen) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "unset";
@@ -193,9 +194,10 @@ export default function App() {
     return () => {
       document.body.style.overflow = "unset";
     };
-  }, [selectedProduct, isImageLightboxOpen, isCartOpen, isWishlistOpen]);
+  }, [selectedProduct, isImageLightboxOpen, isCartOpen, isWishlistOpen, isMobileMenuOpen]);
 
   const scrollToSection = (section: "home" | "craftsmanship" | "about") => {
+    setIsMobileMenuOpen(false);
     if (activeView !== "home") {
       setActiveView("home");
       setTimeout(() => {
@@ -389,14 +391,17 @@ export default function App() {
 
       {/* NAVBAR */}
       {!loading && (
-        <nav className={`fixed top-0 left-0 w-full z-40 border-b transition-all duration-500 ${navBgColor}`}>
-          <div className="max-w-7xl mx-auto flex items-center justify-between px-8 py-5">
+        <nav
+          style={{ top: "var(--preview-bar-h, 0px)" }}
+          className={`fixed left-0 w-full z-40 border-b transition-all duration-500 ${navBgColor}`}
+        >
+          <div className="max-w-7xl mx-auto flex items-center justify-between px-5 md:px-8 py-4 md:py-5">
             <h1 
-              onClick={() => { setSelectedProduct(null); scrollToSection("home"); }}
+              onClick={() => { setSelectedProduct(null); setIsMobileMenuOpen(false); scrollToSection("home"); }}
               style={{ outline: "none", WebkitTapHighlightColor: "transparent" }}
               className={`text-xl md:text-2xl font-serif tracking-wide transition-colors duration-500 cursor-pointer select-none ${navTitleColor}`}
             >
-              It's Serendipity
+              It&apos;s Serendipity
             </h1>
             
             <div className="hidden md:flex gap-6 text-xs uppercase tracking-[3px] items-center">
@@ -435,7 +440,76 @@ export default function App() {
                 </button>
               </div>
             </div>
+
+            {/* MOBILE ICONS + MENU TOGGLE */}
+            <div className="flex md:hidden items-center gap-2.5">
+              <button 
+                type="button"
+                onClick={() => { setIsMobileMenuOpen(false); setIsWishlistOpen(true); }} 
+                className={`p-1.5 relative flex items-center ${isLightNavbarTheme ? 'text-rose-900/80 hover:text-rose-600' : 'text-white hover:text-rose-100'}`} 
+                aria-label="Wishlist"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill={wishlist.length > 0 ? "currentColor" : "none"} viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className={`w-5 h-5 ${wishlist.length > 0 ? "text-rose-600" : ""}`}><path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" /></svg>
+                {wishlist.length > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-rose-600 text-white text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+                    {wishlist.length}
+                  </span>
+                )}
+              </button>
+              <button 
+                type="button"
+                onClick={() => { setIsMobileMenuOpen(false); setIsCartOpen(true); }} 
+                className={`p-1.5 relative flex items-center ${isLightNavbarTheme ? 'text-rose-900/80 hover:text-rose-600' : 'text-white hover:text-rose-100'}`} 
+                aria-label="Cart"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" /></svg>
+                {cart.length > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-rose-700 text-white text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+                    {cart.reduce((sum, item) => sum + item.quantity, 0)}
+                  </span>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+                className={`p-1.5 rounded-md border transition-colors cursor-pointer ${
+                  isLightNavbarTheme
+                    ? "text-rose-900 border-rose-200 bg-rose-50/70"
+                    : "text-white border-white/25 bg-white/10"
+                }`}
+                aria-label="Toggle Menu"
+              >
+                {isMobileMenuOpen ? (
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+                ) : (
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" /></svg>
+                )}
+              </button>
+            </div>
           </div>
+
+          <AnimatePresence>
+            {isMobileMenuOpen && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2 }}
+                className={`md:hidden overflow-hidden border-t backdrop-blur-md ${
+                  isLightNavbarTheme
+                    ? "bg-white/95 border-rose-100 text-rose-950"
+                    : "bg-[#0b0708]/95 border-white/10 text-white"
+                }`}
+              >
+                <div className="flex flex-col px-6 py-5 gap-4 text-xs uppercase tracking-[3px]">
+                  <button type="button" onClick={() => { setSelectedProduct(null); scrollToSection("home"); }} className={`text-left py-1 ${getNavLinkClass("home")}`}>Home</button>
+                  <button type="button" onClick={() => { setActiveView("store"); setIsMobileMenuOpen(false); }} className={`text-left py-1 ${getNavLinkClass("store")}`}>Collection</button>
+                  <button type="button" onClick={() => scrollToSection("craftsmanship")} className={`text-left py-1 ${getNavLinkClass("craftsmanship")}`}>Craftsmanship</button>
+                  <button type="button" onClick={() => scrollToSection("about")} className={`text-left py-1 ${getNavLinkClass("about")}`}>About</button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </nav>
       )}
 
@@ -603,7 +677,7 @@ export default function App() {
                       At Serendipity, our collective of specialized paper-engineering artists—the <strong>Kalakaars</strong>—dedicate hundreds of precise individual manual folds to breathe permanent life into everyday expressions. What started as a tiny studio experiment quickly transformed into a landmark sanctuary for luxury custom visual tokens.
                     </p>
                     <p className="text-base text-rose-900/80 font-light leading-relaxed">
-                      We intentionally steer away from fast factory manufacturing rows. Every single velvet rose petal curve, micro-soldered LED wire array, and hand-coiled typography line is built custom down to the millimeter from high-preservation raw mediums. We aren't simply making objects; we are handcrafting material eternity anchors for your closest core memories.
+                      We intentionally steer away from fast factory manufacturing rows. Every single velvet rose petal curve, micro-soldered LED wire array, and hand-coiled typography line is built custom down to the millimeter from high-preservation raw mediums. We aren&apos;t simply making objects; we are handcrafting material eternity anchors for your closest core memories.
                     </p>
                   </motion.div>
                 </div>
@@ -793,7 +867,7 @@ export default function App() {
                       <span className="text-[10px] uppercase tracking-[6px] text-rose-500 font-bold block">Tailored Configuration</span>
                       <h3 className="text-2xl md:text-4xl font-serif text-rose-950 font-medium">Personalize Your Keepsake</h3>
                       <p className="text-sm text-rose-900/60 font-light max-w-md mx-auto">
-                        Configure the bespoke calligraphy and artisan preservation box options for <strong className="font-medium text-rose-950">"{selectedProduct.title}"</strong>.
+                        Configure the bespoke calligraphy and artisan preservation box options for <strong className="font-medium text-rose-950">&ldquo;{selectedProduct.title}&rdquo;</strong>.
                       </p>
                     </div>
 
@@ -1106,198 +1180,198 @@ export default function App() {
         )}
       </AnimatePresence>
 
-    {/* FOOTER */}
-<footer
-  id="luxury-footer"
-  className="bg-[#0b0708] text-white pt-24 pb-12 relative z-20 overflow-hidden border-t border-white/5"
->
-  <div className="absolute w-[400px] h-[400px] bg-rose-900/10 blur-[120px] rounded-full -bottom-40 -left-20 pointer-events-none" />
+      {/* FOOTER */}
+      <footer
+        id="luxury-footer"
+        className="bg-[#0b0708] text-white pt-24 pb-12 relative z-20 overflow-hidden border-t border-white/5"
+      >
+        <div className="absolute w-[400px] h-[400px] bg-rose-900/10 blur-[120px] rounded-full -bottom-40 -left-20 pointer-events-none" />
 
-  <div className="max-w-7xl mx-auto px-8 grid grid-cols-1 lg:grid-cols-12 gap-16 pb-20 border-b border-white/5">
-    <div className="lg:col-span-5 space-y-8">
-      <div className="space-y-2">
-        <h2 className="text-3xl font-serif tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-white via-rose-100 to-amber-100">
-          It&apos;s Serendipity
-        </h2>
-        <p className="text-[10px] uppercase tracking-[6px] text-rose-300/60 font-medium">
-          By Kalakaars Private Studio
-        </p>
-      </div>
+        <div className="max-w-7xl mx-auto px-8 grid grid-cols-1 lg:grid-cols-12 gap-16 pb-20 border-b border-white/5">
+          <div className="lg:col-span-5 space-y-8">
+            <div className="space-y-2">
+              <h2 className="text-3xl font-serif tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-white via-rose-100 to-amber-100">
+                It&apos;s Serendipity
+              </h2>
+              <p className="text-[10px] uppercase tracking-[6px] text-rose-300/60 font-medium">
+                By Kalakaars Private Studio
+              </p>
+            </div>
 
-      <p className="text-sm text-gray-400 font-light max-w-sm leading-relaxed">
-        Architecting physical avenues for deep individual human expressions.
-        Handcrafted down to the very single millimeter to capture raw fleeting
-        memory cells into material infinity.
-      </p>
+            <p className="text-sm text-gray-400 font-light max-w-sm leading-relaxed">
+              Architecting physical avenues for deep individual human expressions.
+              Handcrafted down to the very single millimeter to capture raw fleeting
+              memory cells into material infinity.
+            </p>
 
-      <div className="space-y-3 max-w-sm pt-2">
-        <label
-          htmlFor="dispatch-email"
-          className="text-[10px] uppercase tracking-[3px] text-gray-400 block font-medium"
-        >
-          The Studio Dispatch
-        </label>
-        <div className="relative flex items-center transition-all duration-300">
-          <input
-            id="dispatch-email"
-            type="email"
-            placeholder="Enter your email address"
-            onFocus={() => setEmailFocus(true)}
-            onBlur={() => setEmailFocus(false)}
-            className="w-full bg-transparent border-b border-white/10 py-3 pr-28 text-sm font-light tracking-wide focus:outline-none focus:border-rose-400 transition-colors text-white placeholder-gray-600"
-          />
-          <button
-            type="button"
-            onClick={() => alert("Welcome to the inner circle.")}
-            className="absolute right-0 bottom-3 text-xs uppercase tracking-widest text-rose-400 hover:text-rose-300 transition-colors font-medium cursor-pointer"
-          >
-            Request Entry
-          </button>
+            <div className="space-y-3 max-w-sm pt-2">
+              <label
+                htmlFor="dispatch-email"
+                className="text-[10px] uppercase tracking-[3px] text-gray-400 block font-medium"
+              >
+                The Studio Dispatch
+              </label>
+              <div className="relative flex items-center transition-all duration-300">
+                <input
+                  id="dispatch-email"
+                  type="email"
+                  placeholder="Enter your email address"
+                  onFocus={() => setEmailFocus(true)}
+                  onBlur={() => setEmailFocus(false)}
+                  className="w-full bg-transparent border-b border-white/10 py-3 pr-28 text-sm font-light tracking-wide focus:outline-none focus:border-rose-400 transition-colors text-white placeholder-gray-600"
+                />
+                <button
+                  type="button"
+                  onClick={() => alert("Welcome to the inner circle.")}
+                  className="absolute right-0 bottom-3 text-xs uppercase tracking-widest text-rose-400 hover:text-rose-300 transition-colors font-medium cursor-pointer"
+                >
+                  Request Entry
+                </button>
+              </div>
+              <motion.div
+                className="h-[1px] bg-rose-50 origin-left"
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: emailFocus ? 1 : 0 }}
+                transition={{ duration: 0.4 }}
+              />
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 grid grid-cols-2 md:grid-cols-3 gap-12">
+            <div className="space-y-5">
+              <h4 className="text-[11px] uppercase tracking-[4px] text-amber-100/70 font-semibold">
+                The Collections
+              </h4>
+              <ul className="space-y-3 text-sm font-light text-gray-400">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveView("store");
+                      setSelectedCategory("Bouquets");
+                    }}
+                    className="hover:text-white transition-colors relative group block text-left cursor-pointer"
+                  >
+                    Velvet Bouquets
+                    <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12" />
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveView("store");
+                      setSelectedCategory("Quilling");
+                    }}
+                    className="hover:text-white transition-colors relative group block text-left cursor-pointer"
+                  >
+                    Artisan Quilling
+                    <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12" />
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveView("store");
+                      setSelectedCategory("LED Gifts");
+                    }}
+                    className="hover:text-white transition-colors relative group block text-left cursor-pointer"
+                  >
+                    LED Wire Terrariums
+                    <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12" />
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-5">
+              <h4 className="text-[11px] uppercase tracking-[4px] text-amber-100/70 font-semibold">
+                House Guidelines
+              </h4>
+              <ul className="space-y-3 text-sm font-light text-gray-400">
+                <li>
+                  <a
+                    href="#transit"
+                    className="hover:text-white transition-colors relative group block"
+                  >
+                    Secure Transit Policy
+                    <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#terms"
+                    className="hover:text-white transition-colors relative group block"
+                  >
+                    Terms of Eternity
+                    <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#privacy"
+                    className="hover:text-white transition-colors relative group block"
+                  >
+                    Data Privacy
+                    <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12" />
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-5">
+              <h4 className="text-[11px] uppercase tracking-[4px] text-amber-100/70 font-semibold">
+                Demo Studio
+              </h4>
+              <ul className="space-y-3 text-sm font-light text-gray-400">
+                <li>
+                  <a
+                    href="https://web-nestle-xv9n.vercel.app/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-rose-200 hover:text-white transition-colors relative group inline-block"
+                  >
+                    web_nestle_studio
+                    <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-full" />
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
-        <motion.div
-          className="h-[1px] bg-rose-50 origin-left"
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: emailFocus ? 1 : 0 }}
-          transition={{ duration: 0.4 }}
-        />
-      </div>
-    </div>
 
-    <div className="lg:col-span-7 grid grid-cols-2 md:grid-cols-3 gap-12">
-      <div className="space-y-5">
-        <h4 className="text-[11px] uppercase tracking-[4px] text-amber-100/70 font-semibold">
-          The Collections
-        </h4>
-        <ul className="space-y-3 text-sm font-light text-gray-400">
-          <li>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveView("store");
-                setSelectedCategory("Bouquets");
-              }}
-              className="hover:text-white transition-colors relative group block text-left cursor-pointer"
-            >
-              Velvet Bouquets
-              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12" />
-            </button>
-          </li>
-          <li>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveView("store");
-                setSelectedCategory("Quilling");
-              }}
-              className="hover:text-white transition-colors relative group block text-left cursor-pointer"
-            >
-              Artisan Quilling
-              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12" />
-            </button>
-          </li>
-          <li>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveView("store");
-                setSelectedCategory("LED Gifts");
-              }}
-              className="hover:text-white transition-colors relative group block text-left cursor-pointer"
-            >
-              LED Wire Terrariums
-              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12" />
-            </button>
-          </li>
-        </ul>
-      </div>
-
-      <div className="space-y-5">
-        <h4 className="text-[11px] uppercase tracking-[4px] text-amber-100/70 font-semibold">
-          House Guidelines
-        </h4>
-        <ul className="space-y-3 text-sm font-light text-gray-400">
-          <li>
+        <div className="max-w-7xl mx-auto px-8 pt-12 flex flex-col md:flex-row items-center justify-between text-xs text-gray-500 font-light tracking-wide gap-6">
+          <div className="flex flex-col md:flex-row gap-2 md:gap-6 text-center md:text-left">
+            <span>© 2026 House of Serendipity. All Rights Reserved globally.</span>
+            <span>
+              Demo by{" "}
+              <a
+                href="https://web-nestle-xv9n.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-rose-300 hover:text-white underline underline-offset-4 transition-colors"
+              >
+                web_nestle_studio
+              </a>
+            </span>
+          </div>
+          <div className="flex gap-6 uppercase tracking-[2px] text-[10px]">
             <a
-              href="#transit"
-              className="hover:text-white transition-colors relative group block"
+              href="#instagram"
+              className="hover:text-rose-300 transition-colors"
             >
-              Secure Transit Policy
-              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12" />
+              Instagram
             </a>
-          </li>
-          <li>
             <a
-              href="#terms"
-              className="hover:text-white transition-colors relative group block"
+              href="#pinterest"
+              className="hover:text-rose-300 transition-colors"
             >
-              Terms of Eternity
-              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12" />
+              Pinterest
             </a>
-          </li>
-          <li>
-            <a
-              href="#privacy"
-              className="hover:text-white transition-colors relative group block"
-            >
-              Data Privacy
-              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12" />
-            </a>
-          </li>
-        </ul>
-      </div>
-
-      <div className="space-y-5">
-        <h4 className="text-[11px] uppercase tracking-[4px] text-amber-100/70 font-semibold">
-          Demo Studio
-        </h4>
-        <ul className="space-y-3 text-sm font-light text-gray-400">
-          <li>
-            <a
-              href="https://web-nestle-xv9n.vercel.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-rose-200 hover:text-white transition-colors relative group inline-block"
-            >
-              web_nestle_studio
-              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-full" />
-            </a>
-          </li>
-        </ul>
-      </div>
+          </div>
+        </div>
+      </footer>
     </div>
-  </div>
-
-  <div className="max-w-7xl mx-auto px-8 pt-12 flex flex-col md:flex-row items-center justify-between text-xs text-gray-500 font-light tracking-wide gap-6">
-    <div className="flex flex-col md:flex-row gap-2 md:gap-6 text-center md:text-left">
-      <span>© 2026 House of Serendipity. All Rights Reserved globally.</span>
-      <span>
-        Demo by{" "}
-        <a
-          href="https://web-nestle-xv9n.vercel.app/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-rose-300 hover:text-white underline underline-offset-4 transition-colors"
-        >
-          web_nestle_studio
-        </a>
-      </span>
-    </div>
-    <div className="flex gap-6 uppercase tracking-[2px] text-[10px]">
-      <a
-        href="#instagram"
-        className="hover:text-rose-300 transition-colors"
-      >
-        Instagram
-      </a>
-      <a
-        href="#pinterest"
-        className="hover:text-rose-300 transition-colors"
-      >
-        Pinterest
-      </a>
-    </div>
-  </div>
-</footer>
-      </div>
   );
 }
