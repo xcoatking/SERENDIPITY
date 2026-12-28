@@ -6,6 +6,7 @@ type PreviewMode = "none" | "phone" | "laptop";
 
 const PHONE_BASE = { width: 390, height: 844 };
 const LAPTOP_BASE = { width: 1280, height: 720 };
+const PREVIEW_BAR_PX = 44;
 
 function buildPreviewUrl(): string {
   try {
@@ -14,7 +15,7 @@ function buildPreviewUrl(): string {
     url.searchParams.set("previewFrame", "1");
     return url.toString();
   } catch {
-    return "/";
+    return "/?previewFrame=1";
   }
 }
 
@@ -50,7 +51,10 @@ export default function DevicePreviewWrapper({
       return;
     }
 
-    document.documentElement.style.setProperty("--preview-bar-h", "44px");
+    document.documentElement.style.setProperty(
+      "--preview-bar-h",
+      `${PREVIEW_BAR_PX}px`
+    );
 
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
@@ -123,7 +127,7 @@ export default function DevicePreviewWrapper({
   }, [previewMode, previewUrl]);
 
   if (!mounted || isInsideIframe) {
-    return <>{children}</>;
+    return <div className="min-h-dvh w-full">{children}</div>;
   }
 
   const handleTogglePreview = () => {
@@ -141,9 +145,9 @@ export default function DevicePreviewWrapper({
   const laptopScaledH = Math.round(LAPTOP_BASE.height * frameScale);
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#140304]">
-      {/* Top Demo Bar */}
-      <div className="relative z-[1000] h-11 shrink-0 bg-[#240607] border-b border-[#D4AF37]/50 px-4 flex items-center justify-between text-[#FAF4E8] text-xs shadow-md">
+    <div className="min-h-dvh pt-11 flex flex-col bg-[#140304]">
+      {/* Fixed Top Demo Bar */}
+      <div className="fixed top-0 left-0 right-0 z-[1000] h-11 bg-[#240607] border-b border-[#D4AF37]/50 px-4 flex items-center justify-between text-[#FAF4E8] text-xs shadow-md">
         <div className="flex items-center gap-2 truncate">
           <span className="inline-block w-2 h-2 rounded-full bg-[#D4AF37] shrink-0" />
           <span className="font-semibold tracking-[1.5px] uppercase text-[10px] sm:text-xs truncate">
@@ -175,11 +179,11 @@ export default function DevicePreviewWrapper({
       {/* Normal Website */}
       {previewMode === "none" && <div className="flex-1">{children}</div>}
 
-      {/* Direct Device Frame Stage (No Entrance Animation) */}
+      {/* Direct Device Frame Stage */}
       {previewMode !== "none" && (
         <div
           ref={stageRef}
-          className="flex-1 h-[calc(100dvh-44px)] w-full bg-[radial-gradient(circle_at_top,#2c080b_0%,#120203_75%)] flex items-center justify-center px-2 py-2 overflow-hidden"
+          className="fixed top-11 left-0 right-0 bottom-0 bg-[radial-gradient(circle_at_top,#2c080b_0%,#120203_75%)] flex items-center justify-center px-2 py-2 overflow-hidden z-[900]"
         >
           {previewMode === "phone" ? (
             <div className="relative rounded-[34px] p-[5px] bg-gradient-to-b from-[#D4AF37]/80 via-[#2a2a2e] to-[#D4AF37]/50 shadow-[0_24px_70px_rgba(0,0,0,0.85)]">
