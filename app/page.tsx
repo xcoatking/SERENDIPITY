@@ -1106,80 +1106,195 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* FOOTER */}
-      <footer id="luxury-footer" className="bg-[#0b0708] text-white pt-24 pb-12 relative z-20 overflow-hidden border-t border-white/5">
-        <div className="absolute w-[400px] h-[400px] bg-rose-900/10 blur-[120px] rounded-full -bottom-40 -left-20 pointer-events-none" />
-        
-        <div className="max-w-7xl mx-auto px-8 grid grid-cols-1 lg:grid-cols-12 gap-16 pb-20 border-b border-white/5">
-          <div className="lg:col-span-5 space-y-8">
-            <div className="space-y-2">
-              <h2 className="text-3xl font-serif tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-white via-rose-100 to-amber-100">
-                It's Serendipity
-              </h2>
-              <p className="text-[10px] uppercase tracking-[6px] text-rose-300/60 font-medium">By Kalakaars Private Studio</p>
-            </div>
-            
-            <p className="text-sm text-gray-400 font-light max-w-sm leading-relaxed">
-              Architecting physical avenues for deep individual human expressions. Handcrafted down to the very single millimeter to capture raw fleeting memory cells into material infinity.
-            </p>
+    {/* FOOTER */}
+<footer
+  id="luxury-footer"
+  className="bg-[#0b0708] text-white pt-24 pb-12 relative z-20 overflow-hidden border-t border-white/5"
+>
+  <div className="absolute w-[400px] h-[400px] bg-rose-900/10 blur-[120px] rounded-full -bottom-40 -left-20 pointer-events-none" />
 
-            <div className="space-y-3 max-w-sm pt-2">
-              <label className="text-[10px] uppercase tracking-[3px] text-gray-400 block font-medium">The Studio Dispatch</label>
-              <div className="relative flex items-center transition-all duration-300">
-                <input 
-                  type="email" 
-                  placeholder="Enter your email address" 
-                  onFocus={() => setEmailFocus(true)}
-                  onBlur={() => setEmailFocus(false)}
-                  className="w-full bg-transparent border-b border-white/10 py-3 text-sm font-light tracking-wide focus:outline-none focus:border-rose-400 transition-colors text-white placeholder-gray-600"
-                />
-                <button 
-                  onClick={() => alert("Welcome to the inner circle.")}
-                  className="absolute right-0 bottom-3 text-xs uppercase tracking-widest text-rose-400 hover:text-rose-300 transition-colors font-medium"
-                >
-                  Request Entry
-                </button>
-              </div>
-              <motion.div 
-                className="h-[1px] bg-rose-50 origin-left"
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: emailFocus ? 1 : 0 }}
-                transition={{ duration: 0.4 }}
-              />
-            </div>
-          </div>
+  <div className="max-w-7xl mx-auto px-8 grid grid-cols-1 lg:grid-cols-12 gap-16 pb-20 border-b border-white/5">
+    <div className="lg:col-span-5 space-y-8">
+      <div className="space-y-2">
+        <h2 className="text-3xl font-serif tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-white via-rose-100 to-amber-100">
+          It&apos;s Serendipity
+        </h2>
+        <p className="text-[10px] uppercase tracking-[6px] text-rose-300/60 font-medium">
+          By Kalakaars Private Studio
+        </p>
+      </div>
 
-          <div className="lg:col-span-7 grid grid-cols-2 md:grid-cols-3 gap-12">
-            <div className="space-y-5">
-              <h4 className="text-[11px] uppercase tracking-[4px] text-amber-100/70 font-semibold">The Collections</h4>
-              <ul className="space-y-3 text-sm font-light text-gray-400">
-                <li><button onClick={() => { setActiveView("store"); setSelectedCategory("Bouquets"); }} className="hover:text-white transition-colors relative group block text-left">Velvet Bouquets<span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12"/></button></li>
-                <li><button onClick={() => { setActiveView("store"); setSelectedCategory("Quilling"); }} className="hover:text-white transition-colors relative group block text-left">Artisan Quilling<span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12"/></button></li>
-                <li><button onClick={() => { setActiveView("store"); setSelectedCategory("LED Gifts"); }} className="hover:text-white transition-colors relative group block text-left">LED Wire Terrariums<span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12"/></button></li>
-              </ul>
-            </div>
+      <p className="text-sm text-gray-400 font-light max-w-sm leading-relaxed">
+        Architecting physical avenues for deep individual human expressions.
+        Handcrafted down to the very single millimeter to capture raw fleeting
+        memory cells into material infinity.
+      </p>
 
-            <div className="space-y-5">
-              <h4 className="text-[11px] uppercase tracking-[4px] text-amber-100/70 font-semibold">House Guidelines</h4>
-              <ul className="space-y-3 text-sm font-light text-gray-400">
-                <li><a href="#transit" className="hover:text-white transition-colors relative group block">Secure Transit Policy<span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12"/></a></li>
-                <li><a href="#terms" className="hover:text-white transition-colors relative group block">Terms of Eternity<span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12"/></a></li>
-                <li><a href="#privacy" className="hover:text-white transition-colors relative group block">Data Privacy<span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12"/></a></li>
-              </ul>
-            </div>
-          </div>
+      <div className="space-y-3 max-w-sm pt-2">
+        <label
+          htmlFor="dispatch-email"
+          className="text-[10px] uppercase tracking-[3px] text-gray-400 block font-medium"
+        >
+          The Studio Dispatch
+        </label>
+        <div className="relative flex items-center transition-all duration-300">
+          <input
+            id="dispatch-email"
+            type="email"
+            placeholder="Enter your email address"
+            onFocus={() => setEmailFocus(true)}
+            onBlur={() => setEmailFocus(false)}
+            className="w-full bg-transparent border-b border-white/10 py-3 pr-28 text-sm font-light tracking-wide focus:outline-none focus:border-rose-400 transition-colors text-white placeholder-gray-600"
+          />
+          <button
+            type="button"
+            onClick={() => alert("Welcome to the inner circle.")}
+            className="absolute right-0 bottom-3 text-xs uppercase tracking-widest text-rose-400 hover:text-rose-300 transition-colors font-medium cursor-pointer"
+          >
+            Request Entry
+          </button>
         </div>
-
-        <div className="max-w-7xl mx-auto px-8 pt-12 flex flex-col md:flex-row items-center justify-between text-xs text-gray-500 font-light tracking-wide gap-6">
-          <div className="flex flex-col md:flex-row gap-2 md:gap-6 text-center md:text-left">
-            <span>© 2026 House of Serendipity. All Rights Reserved globally.</span>
-          </div>
-          <div className="flex gap-6 uppercase tracking-[2px] text-[10px]">
-            <a href="#instagram" className="hover:text-rose-300 transition-colors">Instagram</a>
-            <a href="#pinterest" className="hover:text-rose-300 transition-colors">Pinterest</a>
-          </div>
-        </div>
-      </footer>
+        <motion.div
+          className="h-[1px] bg-rose-50 origin-left"
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: emailFocus ? 1 : 0 }}
+          transition={{ duration: 0.4 }}
+        />
+      </div>
     </div>
-  );
-}
+
+    <div className="lg:col-span-7 grid grid-cols-2 md:grid-cols-3 gap-12">
+      <div className="space-y-5">
+        <h4 className="text-[11px] uppercase tracking-[4px] text-amber-100/70 font-semibold">
+          The Collections
+        </h4>
+        <ul className="space-y-3 text-sm font-light text-gray-400">
+          <li>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveView("store");
+                setSelectedCategory("Bouquets");
+              }}
+              className="hover:text-white transition-colors relative group block text-left cursor-pointer"
+            >
+              Velvet Bouquets
+              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12" />
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveView("store");
+                setSelectedCategory("Quilling");
+              }}
+              className="hover:text-white transition-colors relative group block text-left cursor-pointer"
+            >
+              Artisan Quilling
+              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12" />
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveView("store");
+                setSelectedCategory("LED Gifts");
+              }}
+              className="hover:text-white transition-colors relative group block text-left cursor-pointer"
+            >
+              LED Wire Terrariums
+              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12" />
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div className="space-y-5">
+        <h4 className="text-[11px] uppercase tracking-[4px] text-amber-100/70 font-semibold">
+          House Guidelines
+        </h4>
+        <ul className="space-y-3 text-sm font-light text-gray-400">
+          <li>
+            <a
+              href="#transit"
+              className="hover:text-white transition-colors relative group block"
+            >
+              Secure Transit Policy
+              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12" />
+            </a>
+          </li>
+          <li>
+            <a
+              href="#terms"
+              className="hover:text-white transition-colors relative group block"
+            >
+              Terms of Eternity
+              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12" />
+            </a>
+          </li>
+          <li>
+            <a
+              href="#privacy"
+              className="hover:text-white transition-colors relative group block"
+            >
+              Data Privacy
+              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-12" />
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div className="space-y-5">
+        <h4 className="text-[11px] uppercase tracking-[4px] text-amber-100/70 font-semibold">
+          Demo Studio
+        </h4>
+        <ul className="space-y-3 text-sm font-light text-gray-400">
+          <li>
+            <a
+              href="https://web-nestle-xv9n.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-rose-200 hover:text-white transition-colors relative group inline-block"
+            >
+              web_nestle_studio
+              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-rose-300 transition-all group-hover:w-full" />
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div className="max-w-7xl mx-auto px-8 pt-12 flex flex-col md:flex-row items-center justify-between text-xs text-gray-500 font-light tracking-wide gap-6">
+    <div className="flex flex-col md:flex-row gap-2 md:gap-6 text-center md:text-left">
+      <span>© 2026 House of Serendipity. All Rights Reserved globally.</span>
+      <span>
+        Demo by{" "}
+        <a
+          href="https://web-nestle-xv9n.vercel.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-rose-300 hover:text-white underline underline-offset-4 transition-colors"
+        >
+          web_nestle_studio
+        </a>
+      </span>
+    </div>
+    <div className="flex gap-6 uppercase tracking-[2px] text-[10px]">
+      <a
+        href="#instagram"
+        className="hover:text-rose-300 transition-colors"
+      >
+        Instagram
+      </a>
+      <a
+        href="#pinterest"
+        className="hover:text-rose-300 transition-colors"
+      >
+        Pinterest
+      </a>
+    </div>
+  </div>
+</footer>
