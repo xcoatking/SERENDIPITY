@@ -1,265 +1,192 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
-type PreviewMode = "none" | "phone" | "laptop";
+type DeviceMode = "desktop" | "phone" | "laptop";
 
 const PHONE_BASE = { width: 390, height: 844 };
-const LAPTOP_BASE = { width: 1280, height: 720 };
-
-function buildPreviewUrl(): string {
-  try {
-    const url = new URL(window.location.href);
-    url.hash = "";
-    url.searchParams.set("previewFrame", "1");
-    return url.toString();
-  } catch {
-    return "/";
-  }
-}
+const LAPTOP_BASE = { width: 1280, height: 800 };
 
 export default function DevicePreviewWrapper({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [mounted, setMounted] = useState(false);
-  const [isInsideIframe, setIsInsideIframe] = useState(false);
-  const [isMobileDevice, setIsMobileDevice] = useState(false);
-  const [previewMode, setPreviewMode] = useState<PreviewMode>("none");
-  const [previewUrl, setPreviewUrl] = useState("");
-  const [frameScale, setFrameScale] = useState(1);
-
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const [mode, setMode] = useState<DeviceMode>("desktop");
+  const [isIframePreview, setIsIframePreview] = useState(false);
+  const [iframeSrc, setIframeSrc] = useState("");
+  const [scale, setScale] = useState(1);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setMounted(true);
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const inFrame = params.get("previewFrame") === "1";
+    setIsIframePreview(inFrame);
 
-    let embedded = false;
-    try {
-      const params = new URLSearchParams(window.location.search);
-      embedded = params.get("previewFrame") === "1" || window.self !== window.top;
-    } catch {
-      embedded = false;
+    if (!inFrame) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("previewFrame", "1");
+      setIframeSrc(url.toString());
     }
-
-    if (embedded) {
-      setIsInsideIframe(true);
-      return;
-    }
-
-    if ("scrollRestoration" in window.history) {
-      window.history.scrollRestoration = "manual";
-    }
-
-    const updateDevice = () => {
-      setIsMobileDevice(window.innerWidth < 768);
-    };
-
-    updateDevice();
-    setPreviewUrl(buildPreviewUrl());
-
-    window.addEventListener("resize", updateDevice);
-    return () => window.removeEventListener("resize", updateDevice);
   }, []);
 
   useEffect(() => {
-    if (previewMode === "none") return;
+    if (typeof document === "undefined") return;
+    const barHeight = isIframePreview ? "0px" : "48px";
+    document.documentElement.style.setProperty("--preview-bar-h", barHeight);
+    return () => {
+      document.documentElement.style.setProperty("--preview-bar-h", "0px");
+    };
+  }, [isIframePreview]);
 
-    const computeScale = () => {
+  useEffect(() => {
+    if (mode === "desktop" || isIframePreview) {
+      setScale(1);
+      return;
+    }
+
+    const updateScale = () => {
       const stage = stageRef.current;
       if (!stage) return;
 
-      const rect = stage.getBoundingClientRect();
-      const base = previewMode === "phone" ? PHONE_BASE : LAPTOP_BASE;
-
-      const allowanceX = previewMode === "phone" ? 24 : 32;
-      const allowanceY = previewMode === "phone" ? 36 : 56;
-
-      const availW = Math.max(240, rect.width - allowanceX);
-      const availH = Math.max(320, rect.height - allowanceY);
-
-      const scale = Math.min(availW / base.width, availH / base.height);
-      const clamped = Math.max(0.2, Math.min(1.5, scale));
-      setFrameScale(Number(clamped.toFixed(4)));
+      const base = mode === "phone" ? PHONE_BASE : LAPTOP_BASE;
+      const availableWidth = Math.max(stage.clientWidth - 48, 260);
+      const availableHeight = Math.max(stage.clientHeight - 64, 320);
+      const nextScale = Math.min(
+        1,
+        availableWidth / base.width,
+        availableHeight / base.height
+      );
+      setScale(Number(nextScale.toFixed(4)));
     };
 
-    computeScale();
+    updateScale();
+    window.addEventListener("resize", updateScale);
 
-    let observer: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== "undefined" && stageRef.current) {
-      observer = new ResizeObserver(computeScale);
+    const observer =
+      typeof ResizeObserver !== "undefined" && stageRef.current
+        ? new ResizeObserver(updateScale)
+        : null;
+    if (observer && stageRef.current) {
       observer.observe(stageRef.current);
     }
 
-    window.addEventListener("resize", computeScale);
-
     return () => {
+      window.removeEventListener("resize", updateScale);
       observer?.disconnect();
-      window.removeEventListener("resize", computeScale);
     };
-  }, [previewMode]);
+  }, [mode, isIframePreview]);
 
-  useEffect(() => {
-    if (previewMode === "none") return;
-
-    window.scrollTo(0, 0);
-    const timer = window.setTimeout(() => {
-      try {
-        iframeRef.current?.contentWindow?.scrollTo(0, 0);
-      } catch {
-        // Ignore frame scroll restrictions
-      }
-    }, 50);
-
-    return () => window.clearTimeout(timer);
-  }, [previewMode, previewUrl]);
-
-  if (!mounted || isInsideIframe) {
-    return <>{children}</>;
+  if (isIframePreview) {
+    return <div className="min-h-screen w-full bg-[#0b0708]">{children}</div>;
   }
 
-  const handleTogglePreview = () => {
-    if (previewMode === "none") {
-      setPreviewUrl(buildPreviewUrl());
-      setPreviewMode(isMobileDevice ? "laptop" : "phone");
-    } else {
-      setPreviewMode("none");
-    }
-  };
-
-  const phoneScaledW = Math.round(PHONE_BASE.width * frameScale);
-  const phoneScaledH = Math.round(PHONE_BASE.height * frameScale);
-  const laptopScaledW = Math.round(LAPTOP_BASE.width * frameScale);
-  const laptopScaledH = Math.round(LAPTOP_BASE.height * frameScale);
+  const activeBase = mode === "phone" ? PHONE_BASE : LAPTOP_BASE;
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#140304]">
-      {/* Top Demo Bar */}
-      <div className="relative z-[1000] h-11 shrink-0 bg-[#240607] border-b border-[#D4AF37]/50 px-4 flex items-center justify-between text-[#FAF4E8] text-xs shadow-md">
-        <div className="flex items-center gap-2 truncate">
-          <span className="inline-block w-2 h-2 rounded-full bg-[#D4AF37] shrink-0" />
-          <span className="font-semibold tracking-[1.5px] uppercase text-[10px] sm:text-xs truncate">
-            Demo by{" "}
+    <div className="min-h-screen w-full bg-[#0b0708] flex flex-col">
+      {/* Top Preview Bar (h-12 = 48px) */}
+      <div className="fixed top-0 left-0 right-0 h-12 z-50 bg-[#120c0e]/95 backdrop-blur-md border-b border-white/10 text-white px-4 md:px-6 flex items-center justify-between gap-3 text-xs">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="w-2 h-2 rounded-full bg-rose-400 shrink-0" />
+          <span className="truncate text-white/85">
+            Preview by{" "}
             <a
               href="https://web-nestle-xv9n.vercel.app/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#D4AF37] hover:underline"
+              className="text-rose-300 font-semibold underline underline-offset-4 hover:text-white"
             >
               web_nestle_studio
             </a>
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={handleTogglePreview}
-          className="shrink-0 bg-[#FAF4E8] text-[#560D0E] hover:bg-[#D4AF37] border border-[#D4AF37] px-3.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold uppercase tracking-[1.5px] cursor-pointer shadow-sm"
-        >
-          {previewMode === "none"
-            ? isMobileDevice
-              ? "Preview on Laptop"
-              : "Preview on Phone"
-            : "Exit Preview"}
-        </button>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setMode("desktop")}
+            className={`px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${
+              mode === "desktop"
+                ? "bg-white text-[#0b0708] border-white font-semibold"
+                : "bg-transparent text-white/80 border-white/15 hover:border-white/40 hover:text-white"
+            }`}
+          >
+            Desktop
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode("laptop");
+              window.scrollTo({ top: 0, behavior: "instant" });
+            }}
+            className={`px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${
+              mode === "laptop"
+                ? "bg-white text-[#0b0708] border-white font-semibold"
+                : "bg-transparent text-white/80 border-white/15 hover:border-white/40 hover:text-white"
+            }`}
+          >
+            Laptop
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode("phone");
+              window.scrollTo({ top: 0, behavior: "instant" });
+            }}
+            className={`px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${
+              mode === "phone"
+                ? "bg-white text-[#0b0708] border-white font-semibold"
+                : "bg-transparent text-white/80 border-white/15 hover:border-white/40 hover:text-white"
+            }`}
+          >
+            Phone
+          </button>
+        </div>
       </div>
 
-      {/* Normal Website */}
-      {previewMode === "none" && <div className="flex-1">{children}</div>}
-
-      {/* Direct Device Frame Stage (No Entrance Animation) */}
-      {previewMode !== "none" && (
-        <div
-          ref={stageRef}
-          className="flex-1 h-[calc(100dvh-44px)] w-full bg-[radial-gradient(circle_at_top,#2c080b_0%,#120203_75%)] flex items-center justify-center px-2 py-2 overflow-hidden"
-        >
-          {previewMode === "phone" ? (
-            <div className="relative rounded-[34px] p-[5px] bg-gradient-to-b from-[#D4AF37]/80 via-[#2a2a2e] to-[#D4AF37]/50 shadow-[0_24px_70px_rgba(0,0,0,0.85)]">
-              <div className="relative rounded-[30px] bg-[#0b0b0d] p-[3px] overflow-hidden">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-20 h-[14px] w-[68px] rounded-full bg-[#0b0b0d] border border-white/10 flex items-center justify-end pr-2"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#1e3a5f]" />
-                </div>
-
-                <div
-                  style={{ width: `${phoneScaledW}px`, height: `${phoneScaledH}px` }}
-                  className="relative rounded-[27px] overflow-hidden bg-[#FAF4E8]"
-                >
+      {/* Main Content Area pushed below the 48px bar */}
+      <div className="pt-12 flex-1 flex flex-col">
+        {mode === "desktop" ? (
+          <div className="flex-1 w-full">{children}</div>
+        ) : (
+          <div
+            ref={stageRef}
+            className="flex-1 w-full bg-[radial-gradient(circle_at_top,#211317_0%,#0b0708_75%)] flex items-center justify-center p-6 overflow-auto"
+          >
+            <div
+              style={{
+                width: activeBase.width * scale,
+                height: activeBase.height * scale,
+              }}
+              className="relative flex items-center justify-center shrink-0"
+            >
+              <div
+                style={{
+                  width: activeBase.width,
+                  height: activeBase.height,
+                  transform: `scale(${scale})`,
+                  transformOrigin: "top left",
+                }}
+                className={`overflow-hidden bg-[#0b0708] border border-white/20 shadow-2xl ${
+                  mode === "phone"
+                    ? "rounded-[42px] ring-4 ring-white/10"
+                    : "rounded-2xl ring-4 ring-white/10"
+                }`}
+              >
+                {iframeSrc && (
                   <iframe
-                    ref={iframeRef}
-                    key={`phone-${previewUrl}`}
-                    src={previewUrl || "/?previewFrame=1"}
-                    title="Phone Preview"
-                    scrolling="yes"
-                    onLoad={() => {
-                      try {
-                        iframeRef.current?.contentWindow?.scrollTo(0, 0);
-                      } catch {
-                        // Ignore
-                      }
-                    }}
-                    style={{
-                      width: `${PHONE_BASE.width}px`,
-                      height: `${PHONE_BASE.height}px`,
-                      transform: `scale(${frameScale})`,
-                      transformOrigin: "top left",
-                    }}
-                    className="border-0 block"
+                    src={iframeSrc}
+                    title={`${mode} preview`}
+                    className="w-full h-full border-0"
                   />
-                </div>
-
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 z-20 h-[3px] w-24 rounded-full bg-black/35"
-                />
+                )}
               </div>
             </div>
-          ) : (
-            <div className="flex flex-col items-center max-w-full">
-              <div className="relative rounded-t-[18px] p-[6px] bg-gradient-to-b from-[#D4AF37]/75 via-[#26262a] to-[#1a1a1d] shadow-[0_24px_70px_rgba(0,0,0,0.85)]">
-                <div
-                  aria-hidden="true"
-                  className="mx-auto mb-1 h-1.5 w-1.5 rounded-full bg-neutral-600"
-                />
-                <div
-                  style={{ width: `${laptopScaledW}px`, height: `${laptopScaledH}px` }}
-                  className="relative rounded-[10px] overflow-hidden bg-[#FAF4E8]"
-                >
-                  <iframe
-                    ref={iframeRef}
-                    key={`laptop-${previewUrl}`}
-                    src={previewUrl || "/?previewFrame=1"}
-                    title="Laptop Preview"
-                    scrolling="yes"
-                    onLoad={() => {
-                      try {
-                        iframeRef.current?.contentWindow?.scrollTo(0, 0);
-                      } catch {
-                        // Ignore
-                      }
-                    }}
-                    style={{
-                      width: `${LAPTOP_BASE.width}px`,
-                      height: `${LAPTOP_BASE.height}px`,
-                      transform: `scale(${frameScale})`,
-                      transformOrigin: "top left",
-                    }}
-                    className="border-0 block"
-                  />
-                </div>
-              </div>
-
-              <div className="w-[104%] h-2.5 rounded-b-xl bg-gradient-to-b from-[#52525b] via-[#27272a] to-[#18181b] border-x border-b border-[#D4AF37]/40 flex items-start justify-center">
-                <div className="h-1 w-16 rounded-b bg-black/60" />
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
