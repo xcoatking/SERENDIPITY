@@ -40,7 +40,8 @@ export default function DevicePreviewWrapper({
     let embedded = false;
     try {
       const params = new URLSearchParams(window.location.search);
-      embedded = params.get("previewFrame") === "1" || window.self !== window.top;
+      embedded =
+        params.get("previewFrame") === "1" || window.self !== window.top;
     } catch {
       embedded = false;
     }
@@ -48,6 +49,7 @@ export default function DevicePreviewWrapper({
     if (embedded) {
       setIsInsideIframe(true);
       document.documentElement.style.setProperty("--preview-bar-h", "0px");
+      document.documentElement.style.paddingTop = "0px";
       return;
     }
 
@@ -55,6 +57,7 @@ export default function DevicePreviewWrapper({
       "--preview-bar-h",
       `${PREVIEW_BAR_PX}px`
     );
+    document.documentElement.style.paddingTop = `${PREVIEW_BAR_PX}px`;
 
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
@@ -71,6 +74,7 @@ export default function DevicePreviewWrapper({
     return () => {
       window.removeEventListener("resize", updateDevice);
       document.documentElement.style.setProperty("--preview-bar-h", "0px");
+      document.documentElement.style.paddingTop = "0px";
     };
   }, []);
 
@@ -145,9 +149,19 @@ export default function DevicePreviewWrapper({
   const laptopScaledH = Math.round(LAPTOP_BASE.height * frameScale);
 
   return (
-    <div className="min-h-dvh pt-11 flex flex-col bg-[#140304]">
-      {/* Fixed Top Demo Bar */}
-      <div className="fixed top-0 left-0 right-0 z-[1000] h-11 bg-[#240607] border-b border-[#D4AF37]/50 px-4 flex items-center justify-between text-[#FAF4E8] text-xs shadow-md">
+    <div className="min-h-[calc(100dvh-44px)] flex flex-col bg-[#140304]">
+      {/* Always-pinned Top Demo Bar */}
+      <div
+        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: `${PREVIEW_BAR_PX}px`,
+          zIndex: 2147483647,
+        }}
+        className="bg-[#240607] border-b border-[#D4AF37]/50 px-4 flex items-center justify-between text-[#FAF4E8] text-xs shadow-md"
+      >
         <div className="flex items-center gap-2 truncate">
           <span className="inline-block w-2 h-2 rounded-full bg-[#D4AF37] shrink-0" />
           <span className="font-semibold tracking-[1.5px] uppercase text-[10px] sm:text-xs truncate">
@@ -183,7 +197,8 @@ export default function DevicePreviewWrapper({
       {previewMode !== "none" && (
         <div
           ref={stageRef}
-          className="fixed top-11 left-0 right-0 bottom-0 bg-[radial-gradient(circle_at_top,#2c080b_0%,#120203_75%)] flex items-center justify-center px-2 py-2 overflow-hidden z-[900]"
+          style={{ top: `${PREVIEW_BAR_PX}px`, zIndex: 2147483640 }}
+          className="fixed left-0 right-0 bottom-0 bg-[radial-gradient(circle_at_top,#2c080b_0%,#120203_75%)] flex items-center justify-center px-2 py-2 overflow-hidden"
         >
           {previewMode === "phone" ? (
             <div className="relative rounded-[34px] p-[5px] bg-gradient-to-b from-[#D4AF37]/80 via-[#2a2a2e] to-[#D4AF37]/50 shadow-[0_24px_70px_rgba(0,0,0,0.85)]">
